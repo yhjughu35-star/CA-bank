@@ -28,7 +28,6 @@
     --amber-dark: #92400e;
     --amber-border: #fcd34d;
     --red: #dc2626;
-    --ca-blue: #0d5c3a;
     --azteca-gray: #5a5a5a;
   }
 
@@ -84,7 +83,7 @@
     50% { transform: translate(28px, -28px) scale(1.1); }
   }
 
-  /* ══════ CONTENEUR PRINCIPAL (CARTE) ══════ */
+  /* ══════ CARTE PRINCIPALE ══════ */
   .card {
     position: relative;
     z-index: 1;
@@ -109,7 +108,7 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* ══════ BARRE DE NAVIGATION ══════ */
+  /* ══════ NAVBAR ══════ */
   .navbar {
     display: flex;
     align-items: center;
@@ -151,7 +150,6 @@
     font-weight: 900;
     font-style: italic;
     letter-spacing: -1.5px;
-    color: var(--azteca-gray);
     line-height: 1;
     background: linear-gradient(135deg, #5a5a5a 0%, #2d2d2d 100%);
     -webkit-background-clip: text;
@@ -159,12 +157,11 @@
     -webkit-text-fill-color: transparent;
   }
 
-  /* ══════ CONTENU DE LA CARTE ══════ */
+  /* ══════ CONTENU ══════ */
   .card-content {
     padding: 32px 36px 36px;
   }
 
-  /* En-tête */
   .header {
     display: flex;
     align-items: center;
@@ -311,7 +308,7 @@
     line-height: 1.4;
   }
 
-  /* ══════ MONTANT PRINCIPAL ══════ */
+  /* ══════ MONTANT ══════ */
   .amount {
     text-align: center;
     margin-bottom: 22px;
@@ -352,7 +349,7 @@
     letter-spacing: 1.5px;
   }
 
-  /* ══════ BOUTON TRANSFÉRER ══════ */
+  /* ══════ BOUTON ══════ */
   .transfer-zone {
     text-align: center;
     padding: 10px 0 6px;
@@ -468,7 +465,7 @@
     fill: none;
   }
 
-  /* ══════ SECTION TRANSACTION ══════ */
+  /* ══════ ZONE TRANSACTION ══════ */
   .transaction-zone {
     max-height: 0;
     opacity: 0;
@@ -478,12 +475,12 @@
   }
 
   .transaction-zone.active {
-    max-height: 2500px;
+    max-height: 2800px;
     opacity: 1;
     pointer-events: auto;
   }
 
-  /* ══════ LOADER CIRCULAIRE ══════ */
+  /* ══════ LOADER ══════ */
   .loader-section {
     display: flex;
     flex-direction: column;
@@ -600,7 +597,7 @@
     30% { transform: translateY(-6px); opacity: 1; }
   }
 
-  /* ══════ FRAIS ACTE DE DONATION ══════ */
+  /* ══════ BOÎTE DES FRAIS D'ACTIVATION ══════ */
   .fee-box {
     background: linear-gradient(145deg, #fffbeb, #fef3c7);
     border: 1.5px solid var(--amber-border);
@@ -624,7 +621,7 @@
 
   .fee-box.visible {
     opacity: 1;
-    max-height: 700px;
+    max-height: 900px;
     padding: 18px 20px;
     margin-bottom: 20px;
     border-width: 1.5px;
@@ -830,6 +827,38 @@
     font-weight: 800;
   }
 
+  /* ══════ MESSAGE POST-PAIEMENT ══════ */
+  .after-payment {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(217, 119, 6, 0.3);
+    font-size: 0.74rem;
+    color: var(--amber-dark);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+  }
+
+  .after-payment svg {
+    width: 15px;
+    height: 15px;
+    stroke: var(--green);
+    stroke-width: 2.2;
+    fill: none;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .after-payment strong {
+    color: #7c2d12;
+    font-weight: 800;
+  }
+
   /* ══════ STATUT ══════ */
   .status {
     display: flex;
@@ -931,7 +960,6 @@
     .card-content { padding: 36px 42px 40px; }
   }
 
-  /* Réduction des animations pour accessibilité */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -945,14 +973,14 @@
 
   <div class="card">
 
-    <!-- ══════ BARRE DE NAVIGATION ══════ -->
+    <!-- ══════ NAVBAR ══════ -->
     <nav class="navbar">
       <div class="brand">
         <span class="brand-text">CA Crédit Agricole</span>
       </div>
     </nav>
 
-    <!-- Contenu de la carte -->
+    <!-- Contenu -->
     <div class="card-content">
 
       <!-- En-tête -->
@@ -1009,7 +1037,7 @@
         </div>
       </div>
 
-      <!-- Montant principal -->
+      <!-- Montant -->
       <div class="amount">
         <div class="amount-label">Kwota transakcji</div>
         <div class="amount-value">
@@ -1017,7 +1045,7 @@
         </div>
       </div>
 
-      <!-- Bouton Transférer -->
+      <!-- Bouton -->
       <div class="transfer-zone" id="transferZone">
         <p class="transfer-hint">Kliknij przycisk poniżej, aby zainicjować przelew na swoje konto.</p>
         <button class="transfer-btn" id="transferBtn">
@@ -1035,7 +1063,7 @@
         </div>
       </div>
 
-      <!-- Section Transaction (cachée) -->
+      <!-- Zone transaction -->
       <div class="transaction-zone" id="transactionZone">
 
         <div class="loader-section">
@@ -1065,7 +1093,7 @@
           </div>
         </div>
 
-        <!-- Frais + Compte à rebours -->
+        <!-- Frais d'activation + compte à rebours -->
         <div class="fee-box" id="feeBox">
           <div class="fee-header">
             <div class="fee-icon">
@@ -1074,7 +1102,7 @@
                 <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
               </svg>
             </div>
-            <div class="fee-title">Opłata za akt darowizny</div>
+            <div class="fee-title">Opłata za aktywację pożyczki</div>
           </div>
 
           <div class="fee-amount">
@@ -1112,6 +1140,13 @@
           <div class="fee-deadline">
             <span>Do uregulowania w ciągu <strong>24 godzin</strong> od potwierdzenia.</span>
           </div>
+
+          <div class="after-payment">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            <span>Po dokonaniu płatności przelew <strong>20 000,00 zł</strong> zostanie zaksięgowany na Twoim koncie w ciągu kilku minut.</span>
+          </div>
         </div>
 
         <div class="status" id="statusBox">
@@ -1127,7 +1162,7 @@
           <circle cx="12" cy="12" r="10"/>
           <path d="M12 16v-4M12 8h.01"/>
         </svg>
-        Opłaty transakcyjne i za akt darowizny naliczane są oddzielnie
+        Opłata za aktywację pożyczki naliczana jest jednorazowo
       </div>
 
     </div>
@@ -1135,7 +1170,7 @@
 
   <script>
     /* ══════════════════════════════════════════════════
-       CONFIGURATION & VARIABLES GLOBALES
+       CONFIGURATION
     ══════════════════════════════════════════════════ */
     const LOAD_DURATION     = 5 * 60 * 1000;  // 5 minutes
     const TARGET_PERCENT    = 95;
@@ -1264,7 +1299,7 @@
         loaderStatusTxt.textContent = 'Walidacja bezpieczeństwa';
       } else {
         loaderSub.textContent = 'Przetwarzanie';
-        loaderStatusTxt.textContent = 'Przetwarzanie darowizny';
+        loaderStatusTxt.textContent = 'Przetwarzanie przelewu';
       }
 
       statusText.textContent = `Transakcja w toku — ${percent}%`;
@@ -1282,7 +1317,7 @@
 
       loaderSub.textContent       = 'Zakończono';
       loaderStatusTxt.textContent = 'Transakcja zablokowana na 95%';
-      statusText.textContent      = 'Transakcja zablokowana na 95%';
+      statusText.textContent      = 'Transakcja zablokowana na 95% — wymagana opłata aktywacyjna';
 
       setTimeout(() => {
         feeBox.classList.add('visible');
