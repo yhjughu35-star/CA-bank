@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Przelew bankowy - CA Crédit Agricole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  :root {
+    --green-dark: #0d5c3a;
+    --green: #16a34a;
+    --green-bright: #22c55e;
+    --green-light: #86efac;
+    --text-dark: #0f2417;
+    --text-mid: #4b6b57;
+    --text-soft: #7a9385;
+    --border: rgba(22, 163, 74, 0.18);
+    --amber: #d97706;
+    --amber-dark: #92400e;
+    --amber-border: #fcd34d;
+    --red: #dc2626;
+    --ca-blue: #0d5c3a;
+    --azteca-gray: #5a5a5a;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 45%, #bbf7d0 100%);
+    padding: 16px;
+    position: relative;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  body::before {
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.35), transparent 70%);
+    top: -160px;
+    left: -160px;
+    animation: float 13s ease-in-out infinite;
+  }
+
+  body::after {
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(circle, rgba(22, 163, 74, 0.25), transparent 70%);
+    bottom: -140px;
+    right: -140px;
+    animation: float 15s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(28px, -28px) scale(1.1); }
+  }
+
+  /* ══════ CONTENEUR PRINCIPAL (CARTE) ══════ */
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 26px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow:
+      0 25px 60px rgba(13, 92, 58, 0.18),
+      0 0 0 1px var(--border),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: var(--text-dark);
+    overflow: hidden;
+    animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ══════ BARRE DE NAVIGATION ══════ */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .navbar::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: -100%;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green-bright), transparent);
+    animation: shimmerLine 3.5s ease-in-out infinite;
+  }
+
+  @keyframes shimmerLine {
+    0%   { left: -100%; }
+    50%  { left: 100%; }
+    100% { left: 100%; }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    user-select: none;
+    gap: 10px;
+  }
+
+  .brand-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -1.5px;
+    color: var(--azteca-gray);
+    line-height: 1;
+    background: linear-gradient(135deg, #5a5a5a 0%, #2d2d2d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ══════ CONTENU DE LA CARTE ══════ */
+  .card-content {
+    padding: 32px 36px 36px;
+  }
+
+  /* En-tête */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--green), var(--green-bright));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+    flex-shrink: 0;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .header-icon:hover {
+    transform: scale(1.06);
+    box-shadow: 0 14px 32px rgba(22, 163, 74, 0.5);
+  }
+
+  .header-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 18px;
+    border: 2px solid rgba(34, 197, 94, 0.4);
+    opacity: 0;
+    animation: pulseRing 2.5s ease-out infinite;
+  }
+
+  @keyframes pulseRing {
+    0%   { opacity: 0.7; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+
+  .header-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: white;
+    stroke-width: 2.2;
+    fill: none;
+  }
+
+  .header-icon.spinning svg {
+    animation: spin 6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .header-text h1 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 3px;
+  }
+
+  .header-text p {
+    font-size: 0.76rem;
+    color: var(--text-mid);
+    font-weight: 500;
+  }
+
+  /* ══════ INFOS ══════ */
+  .info {
+    background: linear-gradient(145deg, #f7fef9, #eefcf3);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    animation: fadeUp 0.6s ease both;
+    animation-delay: 0.1s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.2s ease;
+  }
+
+  .info-row:hover {
+    transform: translateX(3px);
+  }
+
+  .info-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 163, 74, 0.08));
+    border: 1px solid rgba(22, 163, 74, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .info-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--green);
+    stroke-width: 2;
+    fill: none;
+  }
+
+  .info-content { flex: 1; min-width: 0; }
+
+  .info-label {
+    font-size: 0.64rem;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .info-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .info-value.mono {
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    word-break: break-all;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  /* ══════ MONTANT PRINCIPAL ══════ */
+  .amount {
+    text-align: center;
+    margin-bottom: 22px;
+    padding: 18px 16px;
+    background: radial-gradient(ellipse at center, rgba(34, 197, 94, 0.1), transparent 72%);
+    border-radius: 16px;
+    border: 1px dashed rgba(22, 163, 74, 0.3);
+    animation: fadeUp 0.6s ease both;
+    animation-delay: 0.2s;
+  }
+
+  .amount-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 2.2px;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .amount-value {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    letter-spacing: -1px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    text-shadow: 0 2px 12px rgba(22, 163, 74, 0.15);
+    flex-wrap: wrap;
+  }
+
+  .amount-value .currency {
+    font-size: 0.95rem;
+    color: var(--green);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  /* ══════ BOUTON TRANSFÉRER ══════ */
+  .transfer-zone {
+    text-align: center;
+    padding: 10px 0 6px;
+    transition: opacity 0.5s ease, max-height 0.6s ease, margin 0.5s ease;
+    overflow: hidden;
+    max-height: 300px;
+    opacity: 1;
+    animation: fadeUp 0.6s ease both;
+    animation-delay: 0.3s;
+  }
+
+  .transfer-zone.hidden {
+    opacity: 0;
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .transfer-hint {
+    font-size: 0.78rem;
+    color: var(--text-mid);
+    margin-bottom: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .transfer-btn {
+    width: 100%;
+    padding: 17px 24px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--green), var(--green-bright));
+    background-size: 200% 200%;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow:
+      0 10px 24px rgba(22, 163, 74, 0.4),
+      0 4px 8px rgba(22, 163, 74, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.6s ease;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .transfer-btn:hover {
+    background-position: 100% 50%;
+  }
+
+  .transfer-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transition: left 0.6s ease;
+  }
+
+  .transfer-btn:hover::before {
+    left: 100%;
+  }
+
+  .transfer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 30px rgba(22, 163, 74, 0.5),
+      0 6px 12px rgba(22, 163, 74, 0.25);
+  }
+
+  .transfer-btn:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+      0 6px 16px rgba(22, 163, 74, 0.4),
+      0 2px 6px rgba(22, 163, 74, 0.2);
+  }
+
+  .transfer-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: white;
+    stroke-width: 2.4;
+    fill: none;
+    transition: transform 0.3s ease;
+  }
+
+  .transfer-btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  .secure-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    color: var(--text-soft);
+    margin-top: 12px;
+    font-weight: 500;
+  }
+
+  .secure-note svg {
+    width: 12px;
+    height: 12px;
+    stroke: var(--green);
+    stroke-width: 2.2;
+    fill: none;
+  }
+
+  /* ══════ SECTION TRANSACTION ══════ */
+  .transaction-zone {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.8s ease, opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  .transaction-zone.active {
+    max-height: 2500px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ══════ LOADER CIRCULAIRE ══════ */
+  .loader-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 22px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .loader-ring {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-bottom: 14px;
+  }
+
+  .loader-ring::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.12), transparent 70%);
+    animation: softPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes softPulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50%      { transform: scale(1.15); opacity: 1; }
+  }
+
+  .loader-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    position: relative;
+    z-index: 1;
+  }
+
+  .loader-track {
+    fill: none;
+    stroke: #e6f7ec;
+    stroke-width: 10;
+  }
+
+  .loader-progress {
+    fill: none;
+    stroke: url(#gradientGreen);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 408;
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.5));
+  }
+
+  .loader-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 2;
+  }
+
+  .loader-percent {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    letter-spacing: -1.5px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loader-percent .sign {
+    font-size: 1rem;
+    color: var(--green);
+    vertical-align: super;
+  }
+
+  .loader-sub {
+    font-size: 0.6rem;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .processing-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    font-weight: 600;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .processing-dots .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: bounceDot 1.4s ease-in-out infinite;
+  }
+
+  .processing-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+  .processing-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounceDot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ══════ FRAIS ACTE DE DONATION ══════ */
+  .fee-box {
+    background: linear-gradient(145deg, #fffbeb, #fef3c7);
+    border: 1.5px solid var(--amber-border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12);
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-width: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.6s ease, transform 0.6s ease, max-height 0.7s ease,
+                padding 0.5s ease, margin 0.5s ease, border-width 0.5s ease;
+    pointer-events: none;
+  }
+
+  .fee-box.visible {
+    opacity: 1;
+    max-height: 700px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border-width: 1.5px;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .fee-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 5px; height: 100%;
+    background: linear-gradient(180deg, var(--amber), #f59e0b);
+  }
+
+  .fee-box::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: sweep 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes sweep {
+    0%   { transform: translateX(-100%); }
+    60%  { transform: translateX(100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .fee-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .fee-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(217, 119, 6, 0.15);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .fee-icon svg {
+    width: 17px;
+    height: 17px;
+    stroke: var(--amber);
+    stroke-width: 2;
+    fill: none;
+  }
+
+  .fee-title {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    font-weight: 800;
+    color: var(--amber-dark);
+  }
+
+  .fee-amount {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    border-top: 1px dashed rgba(217, 119, 6, 0.3);
+    border-bottom: 1px dashed rgba(217, 119, 6, 0.3);
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .fee-amount .value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--amber-dark);
+    letter-spacing: -0.8px;
+  }
+
+  .fee-amount .currency {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  /* ══════ COMPTE À REBOURS ══════ */
+  .countdown-block {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .countdown-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    font-weight: 800;
+    color: var(--amber-dark);
+    margin-bottom: 10px;
+  }
+
+  .countdown-label svg {
+    width: 13px;
+    height: 13px;
+    stroke: var(--amber);
+    stroke-width: 2.2;
+    fill: none;
+    animation: tick 1s steps(2) infinite;
+  }
+
+  @keyframes tick {
+    50% { transform: rotate(15deg); }
+  }
+
+  .countdown-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .time-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 52px;
+  }
+
+  .time-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--amber-dark);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.1);
+    min-width: 46px;
+    text-align: center;
+    transition: color 0.4s ease;
+  }
+
+  .time-label {
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-top: 4px;
+  }
+
+  .time-sep {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--amber);
+    margin-bottom: 16px;
+    animation: blinkSep 1s ease-in-out infinite;
+  }
+
+  @keyframes blinkSep {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .fee-deadline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--amber-dark);
+    font-weight: 600;
+    line-height: 1.5;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .fee-deadline strong {
+    color: #7c2d12;
+    font-weight: 800;
+  }
+
+  /* ══════ STATUT ══════ */
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 18px;
+    background: linear-gradient(135deg, #ecfdf3, #dcfce7);
+    border: 1px solid rgba(22, 163, 74, 0.35);
+    border-radius: 13px;
+    font-size: 0.86rem;
+    color: var(--green-dark);
+    font-weight: 700;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.1);
+    text-align: center;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--green);
+    animation: blink 1.2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.8); }
+  }
+
+  /* ══════ FOOTER ══════ */
+  .footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-soft);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .footer-note svg {
+    width: 13px;
+    height: 13px;
+    stroke: var(--text-soft);
+    stroke-width: 2;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  /* ══════ RESPONSIVE ══════ */
+  @media (max-width: 560px) {
+    body { padding: 12px; align-items: flex-start; padding-top: 24px; }
+    .card { border-radius: 22px; }
+    .card-content { padding: 26px 22px 30px; }
+    .navbar { padding: 18px 16px; }
+    .brand-text { font-size: 1.55rem; }
+    .amount-value { font-size: 1.75rem; }
+    .fee-amount .value { font-size: 1.45rem; }
+    .loader-ring { width: 130px; height: 130px; }
+    .loader-percent { font-size: 1.8rem; }
+    .time-value { font-size: 1.15rem; min-width: 40px; padding: 5px 6px; }
+    .time-unit { min-width: 44px; }
+    .time-sep { font-size: 1.2rem; }
+    .info-value.mono { font-size: 0.72rem; }
+    .header-icon { width: 42px; height: 42px; border-radius: 12px; }
+    .header-icon svg { width: 22px; height: 22px; }
+    .header-text h1 { font-size: 1.05rem; }
+    .header-text p { font-size: 0.7rem; }
+    .transfer-btn { padding: 15px 18px; font-size: 0.88rem; }
+  }
+
+  @media (max-width: 380px) {
+    .card-content { padding: 22px 16px 26px; }
+    .brand-text { font-size: 1.35rem; }
+    .amount-value { font-size: 1.5rem; }
+    .amount-value .currency { font-size: 0.8rem; }
+    .fee-amount .value { font-size: 1.25rem; }
+    .loader-ring { width: 118px; height: 118px; }
+    .loader-percent { font-size: 1.6rem; }
+    .time-value { font-size: 1rem; min-width: 36px; padding: 4px 5px; }
+    .time-unit { min-width: 38px; }
+    .time-label { font-size: 0.5rem; }
+    .time-sep { font-size: 1rem; }
+    .info-icon { width: 30px; height: 30px; }
+    .info-icon svg { width: 14px; height: 14px; }
+    .info-value { font-size: 0.82rem; }
+    .info-value.mono { font-size: 0.66rem; }
+    .transfer-hint { font-size: 0.72rem; }
+  }
+
+  @media (min-width: 900px) {
+    .card { max-width: 560px; }
+    .card-content { padding: 36px 42px 40px; }
+  }
+
+  /* Réduction des animations pour accessibilité */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- ══════ BARRE DE NAVIGATION ══════ -->
+    <nav class="navbar">
+      <div class="brand">
+        <span class="brand-text">CA Crédit Agricole</span>
+      </div>
+    </nav>
+
+    <!-- Contenu de la carte -->
+    <div class="card-content">
+
+      <!-- En-tête -->
+      <div class="header">
+        <div class="header-icon" id="headerIcon">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="headerSvg">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1 id="headerTitle">Przelew bankowy</h1>
+          <p id="headerSub">Potwierdź operację, aby kontynuować</p>
+        </div>
+      </div>
+
+      <!-- Informations -->
+      <div class="info">
+        <div class="info-row">
+          <div class="info-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="info-content">
+            <div class="info-label">Właściciel rachunku</div>
+            <div class="info-value">Barbara Łapińska</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="M2 10h20"/>
+            </svg>
+          </div>
+          <div class="info-content">
+            <div class="info-label">Numer rachunku</div>
+            <div class="info-value mono">63194010766306559700000000</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+            </svg>
+          </div>
+          <div class="info-content">
+            <div class="info-label">Bank</div>
+            <div class="info-value">CA Crédit Agricole</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Montant principal -->
+      <div class="amount">
+        <div class="amount-label">Kwota transakcji</div>
+        <div class="amount-value">
+          20 000,00 zł <span class="currency">PLN</span>
+        </div>
+      </div>
+
+      <!-- Bouton Transférer -->
+      <div class="transfer-zone" id="transferZone">
+        <p class="transfer-hint">Kliknij przycisk poniżej, aby zainicjować przelew na swoje konto.</p>
+        <button class="transfer-btn" id="transferBtn">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+          Przelej pieniądze na swoje konto
+        </button>
+        <div class="secure-note">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Połączenie bezpieczne i szyfrowane
+        </div>
+      </div>
+
+      <!-- Section Transaction (cachée) -->
+      <div class="transaction-zone" id="transactionZone">
+
+        <div class="loader-section">
+          <div class="loader-ring">
+            <svg viewBox="0 0 150 150">
+              <defs>
+                <linearGradient id="gradientGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0d5c3a"/>
+                  <stop offset="50%" stop-color="#16a34a"/>
+                  <stop offset="100%" stop-color="#4ade80"/>
+                </linearGradient>
+              </defs>
+              <circle class="loader-track" cx="75" cy="75" r="65"/>
+              <circle class="loader-progress" id="loaderProgress" cx="75" cy="75" r="65"/>
+            </svg>
+            <div class="loader-center">
+              <div class="loader-percent"><span id="percentValue">0</span><span class="sign">%</span></div>
+              <div class="loader-sub" id="loaderSub">Inicjowanie</div>
+            </div>
+          </div>
+
+          <div class="processing-dots">
+            <span id="loaderStatusText">Inicjowanie transakcji</span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <!-- Frais + Compte à rebours -->
+        <div class="fee-box" id="feeBox">
+          <div class="fee-header">
+            <div class="fee-icon">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+              </svg>
+            </div>
+            <div class="fee-title">Opłata za akt darowizny</div>
+          </div>
+
+          <div class="fee-amount">
+            <span class="value">721,00 zł</span>
+            <span class="currency">PLN</span>
+          </div>
+
+          <div class="countdown-block">
+            <div class="countdown-label">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+              Pozostały czas na opłatę
+            </div>
+
+            <div class="countdown-timer">
+              <div class="time-unit">
+                <div class="time-value" id="hours">24</div>
+                <div class="time-label">Godz</div>
+              </div>
+              <div class="time-sep">:</div>
+              <div class="time-unit">
+                <div class="time-value" id="minutes">00</div>
+                <div class="time-label">Min</div>
+              </div>
+              <div class="time-sep">:</div>
+              <div class="time-unit">
+                <div class="time-value" id="seconds">00</div>
+                <div class="time-label">Sek</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fee-deadline">
+            <span>Do uregulowania w ciągu <strong>24 godzin</strong> od potwierdzenia.</span>
+          </div>
+        </div>
+
+        <div class="status" id="statusBox">
+          <span class="status-dot"></span>
+          <span id="statusText">Transakcja w toku — 0%</span>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="footer-note">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4M12 8h.01"/>
+        </svg>
+        Opłaty transakcyjne i za akt darowizny naliczane są oddzielnie
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════════════════
+       CONFIGURATION & VARIABLES GLOBALES
+    ══════════════════════════════════════════════════ */
+    const LOAD_DURATION     = 5 * 60 * 1000;  // 5 minutes
+    const TARGET_PERCENT    = 95;
+    const CIRCLE_CIRCUMFERENCE = 408;
+    const COUNTDOWN_DURATION = 24 * 60 * 60 * 1000; // 24 heures
+
+    const STORAGE_KEYS = {
+      STARTED: 'ca_transaction_started',
+      LOAD_START: 'ca_load_start_time',
+      COUNTDOWN_END: 'ca_countdown_end_time',
+      FEES_VISIBLE: 'ca_fees_visible'
+    };
+
+    const transferZone     = document.getElementById('transferZone');
+    const transferBtn      = document.getElementById('transferBtn');
+    const transactionZone  = document.getElementById('transactionZone');
+    const headerIcon       = document.getElementById('headerIcon');
+    const headerTitle      = document.getElementById('headerTitle');
+    const headerSub        = document.getElementById('headerSub');
+    const loaderProgress   = document.getElementById('loaderProgress');
+    const percentValueEl   = document.getElementById('percentValue');
+    const loaderSub        = document.getElementById('loaderSub');
+    const loaderStatusTxt  = document.getElementById('loaderStatusText');
+    const feeBox           = document.getElementById('feeBox');
+    const statusText       = document.getElementById('statusText');
+
+    const hoursEl   = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+
+    let loaderInterval    = null;
+    let countdownInterval = null;
+
+    /* ══════════════════════════════════════════════════
+       SAUVEGARDE LOCALE
+    ══════════════════════════════════════════════════ */
+    function saveState() { localStorage.setItem(STORAGE_KEYS.STARTED, 'true'); }
+    function saveLoadStart(time) { localStorage.setItem(STORAGE_KEYS.LOAD_START, time.toString()); }
+    function saveCountdownEnd(time) { localStorage.setItem(STORAGE_KEYS.COUNTDOWN_END, time.toString()); }
+    function saveFeesVisible() { localStorage.setItem(STORAGE_KEYS.FEES_VISIBLE, 'true'); }
+
+    /* ══════════════════════════════════════════════════
+       INITIALISATION
+    ══════════════════════════════════════════════════ */
+    function init() {
+      const isStarted = localStorage.getItem(STORAGE_KEYS.STARTED) === 'true';
+
+      if (isStarted) {
+        transferZone.classList.add('hidden');
+        headerTitle.textContent = 'Transakcja w toku';
+        headerSub.textContent   = 'Weryfikacja bezpieczeństwa w toku';
+        headerIcon.classList.add('spinning');
+        transactionZone.classList.add('active');
+
+        const savedLoadStart = localStorage.getItem(STORAGE_KEYS.LOAD_START);
+        const savedCountdownEnd = localStorage.getItem(STORAGE_KEYS.COUNTDOWN_END);
+        const isFeesVisible = localStorage.getItem(STORAGE_KEYS.FEES_VISIBLE) === 'true';
+
+        if (savedLoadStart) {
+          const elapsed = Date.now() - parseInt(savedLoadStart, 10);
+          
+          if (elapsed < LOAD_DURATION) {
+            startLoading(parseInt(savedLoadStart, 10));
+          } else {
+            completeLoading();
+            if (isFeesVisible && savedCountdownEnd) {
+              feeBox.classList.add('visible');
+              startCountdown(parseInt(savedCountdownEnd, 10));
+            }
+          }
+        } else {
+          startTransaction();
+        }
+      }
+    }
+
+    /* ══════════════════════════════════════════════════
+       DÉMARRAGE
+    ══════════════════════════════════════════════════ */
+    transferBtn.addEventListener('click', () => {
+      saveState();
+      startTransaction();
+    });
+
+    function startTransaction() {
+      transferZone.classList.add('hidden');
+      headerTitle.textContent = 'Transakcja w toku';
+      headerSub.textContent   = 'Weryfikacja bezpieczeństwa w toku';
+      headerIcon.classList.add('spinning');
+      
+      transactionZone.classList.add('active');
+
+      setTimeout(() => {
+        const now = Date.now();
+        saveLoadStart(now);
+        startLoading(now);
+      }, 400);
+    }
+
+    /* ══════════════════════════════════════════════════
+       LOADER
+    ══════════════════════════════════════════════════ */
+    function startLoading(startTime) {
+      if (loaderInterval) clearInterval(loaderInterval);
+      loaderInterval = setInterval(() => updateLoader(startTime), 1000);
+      updateLoader(startTime);
+    }
+
+    function updateLoader(startTime) {
+      const elapsed = Date.now() - startTime;
+      const ratio   = Math.min(elapsed / LOAD_DURATION, 1);
+      const percent = Math.floor(ratio * TARGET_PERCENT);
+
+      percentValueEl.textContent = percent;
+      const offset = CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * percent / 100);
+      loaderProgress.style.strokeDashoffset = offset;
+
+      if (percent < 20) {
+        loaderSub.textContent = 'Inicjowanie';
+        loaderStatusTxt.textContent = 'Inicjowanie transakcji';
+      } else if (percent < 50) {
+        loaderSub.textContent = 'Weryfikacja';
+        loaderStatusTxt.textContent = 'Weryfikacja danych bankowych';
+      } else if (percent < 80) {
+        loaderSub.textContent = 'Walidacja';
+        loaderStatusTxt.textContent = 'Walidacja bezpieczeństwa';
+      } else {
+        loaderSub.textContent = 'Przetwarzanie';
+        loaderStatusTxt.textContent = 'Przetwarzanie darowizny';
+      }
+
+      statusText.textContent = `Transakcja w toku — ${percent}%`;
+
+      if (ratio >= 1) {
+        clearInterval(loaderInterval);
+        completeLoading();
+      }
+    }
+
+    function completeLoading() {
+      percentValueEl.textContent = TARGET_PERCENT;
+      const offset = CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * TARGET_PERCENT / 100);
+      loaderProgress.style.strokeDashoffset = offset;
+
+      loaderSub.textContent       = 'Zakończono';
+      loaderStatusTxt.textContent = 'Transakcja zablokowana na 95%';
+      statusText.textContent      = 'Transakcja zablokowana na 95%';
+
+      setTimeout(() => {
+        feeBox.classList.add('visible');
+        saveFeesVisible();
+        
+        const savedEnd = localStorage.getItem(STORAGE_KEYS.COUNTDOWN_END);
+        if (!savedEnd) {
+          const endTime = Date.now() + COUNTDOWN_DURATION;
+          saveCountdownEnd(endTime);
+          startCountdown(endTime);
+        }
+      }, 400);
+    }
+
+    /* ══════════════════════════════════════════════════
+       COMPTE À REBOURS
+    ══════════════════════════════════════════════════ */
+    function startCountdown(endTime) {
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function updateCountdown() {
+        const remaining    = Math.max(0, endTime - Date.now());
+        const totalSeconds = Math.floor(remaining / 1000);
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+
+        hoursEl.textContent   = pad(h);
+        minutesEl.textContent = pad(m);
+        secondsEl.textContent = pad(s);
+
+        if (remaining < 60 * 60 * 1000) {
+          hoursEl.style.color   = '#dc2626';
+          minutesEl.style.color = '#dc2626';
+          secondsEl.style.color = '#dc2626';
+        }
+
+        if (remaining <= 0) clearInterval(countdownInterval);
+      }
+
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+</body>
+</html>
